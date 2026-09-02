@@ -1,0 +1,28 @@
+name: Keep Repository Active
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每个月 1 号运行一次
+    - cron: "17 3 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update keepalive timestamp
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/keepalive
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .github/keepalive
+          git commit -m "chore: keep repository active"
+          git push
